@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Architecture Markup: keep your architecture next to the code</title>
+<meta name="description" content="Architecture Markup (AMARK) lets you describe each part of your system and what it connects to, in files you already have. A command-line tool checks it in CI and generates C4 diagrams.">
+<meta property="og:title" content="Architecture Markup">
+<meta property="og:description" content="Keep your architecture next to the code. Describe each part in files you already have. A command-line tool checks it in CI and draws the diagrams.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://architecture-markup.org/">
+<link rel="canonical" href="https://architecture-markup.org/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <nav class="container nav" aria-label="Main navigation">
+    <a class="brand" href="#">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="3" width="11" height="11" rx="2.5" fill="var(--accent)"/>
+        <rect x="18" y="3" width="11" height="11" rx="2.5" fill="var(--ink-soft)"/>
+        <rect x="3" y="18" width="11" height="11" rx="2.5" fill="var(--ink-soft)"/>
+        <rect x="18" y="18" width="11" height="11" rx="2.5" fill="var(--accent-2)"/>
+        <path d="M14 8.5h4M8.5 14v4M23.5 14v4M14 23.5h4" stroke="var(--ink-soft)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Architecture&nbsp;Markup</span>
+    </a>
+    <div class="nav-links">
+      <a href="#every-repo">Every repo</a>
+      <a href="#why">Why</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#cli">Commands</a>
+      <a href="#install">Install</a>
+      <a href="#docs">Docs</a>
+      <a class="nav-github" href="https://github.com/architecture-markup/amark" rel="noopener">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content" tabindex="-1">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Open specification &middot; v1.55 &middot; MIT</p>
+      <h1>Keep your architecture <em>next to the code</em>.</h1>
+      <p class="lede">
+        Architecture Markup (AMARK) is a way to write down what each part of your system
+        is and what it connects to. You add a few lines to files you already have, such
+        as a service&rsquo;s README. A command-line tool checks those lines on every
+        commit and draws the diagrams for you.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#every-repo">Document every repo at once</a>
+        <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+      </div>
+      <p class="hero-note">No server and no separate model to maintain. Everything stays in Git.</p>
+    </div>
+    <div class="hero-code">
+      <figure class="code-card">
+        <figcaption><span class="dot"></span><span class="dot"></span><span class="dot"></span> orders/README.md</figcaption>
+<pre><code><span class="c">---</span>
+<span class="k">amark-id:</span> <span class="v">BE-ORDERS</span>
+<span class="k">amark-kind:</span> <span class="v">backend</span>
+<span class="k">amark-text:</span> <span class="v">Takes and tracks orders.</span>
+<span class="k">amark-owner:</span> <span class="v">team-orders</span>
+<span class="k">amark-links:</span>
+  <span class="v">- depends_on:BE-PAYMENTS</span>
+  <span class="v">- persists_to:DB-ORDERS</span>
+<span class="c">---</span>
+
+<span class="h"># Orders</span></code></pre>
+      </figure>
+      <div class="hero-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v14m0 0-5-5m5 5 5-5"/></svg>
+        <span>amark impact BE-PAYMENTS</span>
+      </div>
+      <figure class="code-card code-card-out">
+        <figcaption><span class="dot"></span><span class="dot"></span><span class="dot"></span> What breaks if Payments changes?</figcaption>
+<pre><code><span class="k">Impacted if BE-PAYMENTS changes:</span>
+  <span class="v">SYS-SHOP (system) via contains</span>
+  <span class="v">BE-ORDERS (backend) via depends_on</span></code></pre>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVERY REPO ============ -->
+<section class="section section-alt" id="every-repo">
+  <div class="container">
+    <h2>Document every repository at once</h2>
+    <p class="section-lede">
+      Clone your organization&rsquo;s repositories into one folder, open Claude Code
+      there and run one command. An agent reads each repository, writes the markup,
+      connects the systems through a shared catalog and checks the result.
+    </p>
+    <div class="install-grid two">
+      <div class="install"><span class="install-label">In the folder with your repositories</span><pre><code><span class="c">$</span> claude
+<span class="c">&gt;</span> /plugin install amark --marketplace architecture-markup/amark
+<span class="c">&gt;</span> /amark:introduce-amark</code></pre></div>
+      <div class="install"><span class="install-label">What you get</span><pre><code>architecture-catalog/       shared ids
+&lt;repo&gt;/architecture/        markup per component
+&lt;repo&gt;/architecture/REVIEW.md   links to confirm
+docs/architecture-markup/   C4 diagrams of it all</code></pre></div>
+    </div>
+    <div class="cards three">
+      <div class="card">
+        <h3>One agent per repository</h3>
+        <p>Each repository gets a fresh agent, so a large estate does not overflow its
+        context. Progress is saved, and an interrupted run picks up where it stopped.</p>
+      </div>
+      <div class="card">
+        <h3>One shared catalog</h3>
+        <p>System codes and shared ids, such as a Key Vault or ServiceNow, are reserved
+        once. Every repository links to the same ids, so the graph connects.</p>
+      </div>
+      <div class="card">
+        <h3>Checked, then reviewed</h3>
+        <p><code>amark validate --strict</code> checks the whole estate. Links the agent
+        could not confirm are listed for the owning team, and nothing is committed until
+        that team has reviewed it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY ============ -->
+<section class="section" id="why">
+  <div class="container">
+    <h2>Why</h2>
+    <p class="section-lede">
+      Architecture diagrams and wiki pages go out of date, because they live somewhere
+      other than the code. When you ask &ldquo;what uses this database?&rdquo; or
+      &ldquo;who owns this service?&rdquo;, the answer is often in someone&rsquo;s head.
+    </p>
+    <div class="cards three">
+      <div class="card">
+        <h3>Changed in the same pull request</h3>
+        <p>The description sits in the repository. When a service gets a new
+        dependency, the same pull request updates its links, and reviewers see both.</p>
+      </div>
+      <div class="card">
+        <h3>Checked on every commit</h3>
+        <p>CI fails the build when a link points to something that does not exist, or
+        when two things share an id. Mistakes are caught before they spread.</p>
+      </div>
+      <div class="card">
+        <h3>Diagrams you never draw</h3>
+        <p>The diagrams are generated from the files. They change when the architecture
+        changes, and only then.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="section section-alt" id="how-it-works">
+  <div class="container">
+    <h2>How it works</h2>
+    <p class="section-lede">Three steps. You can start with one repository and a few files.</p>
+    <div class="cards three">
+      <div class="card">
+        <h3>1. Describe</h3>
+        <p>At the top of the file that best describes a part, usually its README, add
+        three keys: an <code>amark-id</code>, an <code>amark-kind</code> and its
+        <code>amark-links</code> to other parts.</p>
+      </div>
+      <div class="card">
+        <h3>2. Check</h3>
+        <p>Run <code>amark validate --strict</code> in CI. It reads the whole repository
+        and fails if something does not add up.</p>
+      </div>
+      <div class="card">
+        <h3>3. Use</h3>
+        <p>Generate a C4 diagram with <code>amark c4</code>, see what a change affects with
+        <code>amark impact</code>, or export to the tools you already use.</p>
+      </div>
+    </div>
+  </div>
+  <div class="container split">
+    <div>
+      <h3>What a failed check looks like</h3>
+      <p>
+        A typo in a link: <code>BE-PAYMENT</code> instead of <code>BE-PAYMENTS</code>.
+        The command exits with code 1, so the build stops.
+      </p>
+      <h3>Let a coding agent write the first version</h3>
+      <p>
+        Marking up an existing repository by hand takes time. Give a coding agent the
+        <a href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-agent-instructions.md" rel="noopener">agent instructions</a>
+        and it reads the code and adds the keys. Review the result like any other pull
+        request, and let CI check it from then on.
+      </p>
+    </div>
+    <figure class="code-card">
+      <figcaption><span class="dot"></span><span class="dot"></span><span class="dot"></span> CI log</figcaption>
+<pre><code><span class="k">$</span> amark validate --strict .
+<span class="v">ERROR: BE-ORDERS links to undefined id BE-PAYMENT
+  (depends_on) in orders/README.md</span></code></pre>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ THREE KEYS ============ -->
+<section class="section" id="three-keys">
+  <div class="container">
+    <h2>The three keys</h2>
+    <p class="section-lede">
+      Write down only what a tool cannot work out by itself. Imports and build
+      dependencies stay out.
+    </p>
+    <div class="cards three">
+      <div class="card">
+        <h3><code>id</code></h3>
+        <p>A unique name for the part, with a short prefix that tells what it is:
+        <code>SYS-SHOP</code>, <code>BE-ORDERS</code>, <code>DB-ORDERS</code>,
+        <code>EXT-STRIPE</code>. It must be unique across all your repositories.</p>
+      </div>
+      <div class="card">
+        <h3><code>kind</code></h3>
+        <p>What the part is: <code>system</code>, <code>backend</code>, <code>api</code>,
+        <code>database</code>, <code>decision</code>, <code>requirement</code> and more.
+        If none fits, make your own with an <code>x-</code> prefix.</p>
+      </div>
+      <div class="card">
+        <h3><code>links</code></h3>
+        <p>How it connects to other parts, written <code>relation:ID</code>:
+        <code>contains:BE-ORDERS</code>, <code>depends_on:BE-PAYMENTS</code>,
+        <code>persists_to:DB-ORDERS</code>.</p>
+      </div>
+    </div>
+    <p class="section-foot">
+      Optional keys add an owner (<code>amark-owner</code>), a short description
+      (<code>amark-text</code>), a lifecycle and the technology used. The
+      <a href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-cheatsheet.md" rel="noopener">cheat sheet</a>
+      lists them all.
+    </p>
+  </div>
+</section>
+
+<!-- ============ WHERE METADATA LIVES ============ -->
+<section class="section section-alt" id="where">
+  <div class="container">
+    <h2>Which files can carry the keys</h2>
+    <p class="section-lede">
+      Every key starts with <code>amark-</code>, so it never clashes with a key the file
+      already has, such as Kubernetes&rsquo; <code>kind</code>.
+    </p>
+
+    <div class="tabs" data-tabs>
+      <div class="tab-bar" role="tablist" aria-label="Metadata file format" hidden>
+        <button class="tab is-active" role="tab" aria-selected="true" id="tab-md" aria-controls="panel-md" data-tab="md">Markdown</button>
+        <button class="tab" role="tab" aria-selected="false" id="tab-src" aria-controls="panel-src" data-tab="src">Source code</button>
+        <button class="tab" role="tab" aria-selected="false" id="tab-yaml" aria-controls="panel-yaml" data-tab="yaml">YAML</button>
+        <button class="tab" role="tab" aria-selected="false" id="tab-json" aria-controls="panel-json" data-tab="json">JSON</button>
+      </div>
+
+      <div class="tab-panel is-active" id="panel-md" data-panel="md">
+        <h3 class="panel-heading">Markdown</h3>
+<pre><code><span class="c">---</span>
+<span class="k">title:</span> <span class="v">Authentication Service</span>   <span class="c"># the file's own key, ignored by AMARK</span>
+<span class="k">amark-id:</span> <span class="v">CMP-AUTH</span>
+<span class="k">amark-kind:</span> <span class="v">component</span>
+<span class="k">amark-links:</span>
+  <span class="v">- depends_on:DB-USERS</span>
+  <span class="v">- exposes:API-AUTH</span>
+<span class="c">---</span>
+
+<span class="h"># Authentication Service</span></code></pre>
+        <p class="panel-note">The usual place. A README or design document holds the kind, the links and the owner.</p>
+      </div>
+
+      <div class="tab-panel" id="panel-src" data-panel="src">
+        <h3 class="panel-heading">Source code</h3>
+<pre><code><span class="c"># amark:id=CMP-AUTH</span>
+<span class="k">def</span> authenticate(user, credentials):
+    ...</code></pre>
+        <p class="panel-note">A comment ties the code to a part. Only the id goes here. The kind and links stay in the documentation.</p>
+      </div>
+
+      <div class="tab-panel" id="panel-yaml" data-panel="yaml">
+        <h3 class="panel-heading">YAML</h3>
+<pre><code><span class="k">kind:</span> <span class="v">Deployment</span>            <span class="c"># Kubernetes' key, not AMARK's</span>
+<span class="k">amark-id:</span> <span class="v">DEP-BUILD</span>
+<span class="k">amark-kind:</span> <span class="v">pipeline</span></code></pre>
+        <p class="panel-note">Infrastructure files take the keys next to their own. For Bicep and templated YAML, use the comment instead.</p>
+      </div>
+
+      <div class="tab-panel" id="panel-json" data-panel="json">
+        <h3 class="panel-heading">JSON</h3>
+<pre><code>{
+  <span class="k">"amark-id"</span>: <span class="v">"STACK-ORDERS"</span>,
+  <span class="k">"amark-kind"</span>: <span class="v">"pipeline"</span>,
+  <span class="k">"Resources"</span>: { ... }
+}</code></pre>
+        <p class="panel-note">For formats without comments, such as CloudFormation and ARM templates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLI ============ -->
+<section class="section" id="cli">
+  <div class="container">
+    <h2>Commands</h2>
+    <p class="section-lede">
+      <code>amark</code> runs offline, with no server and no AI. The same input always
+      gives the same output, so a generated diagram only shows up in a diff when the
+      architecture changed.
+    </p>
+    <div class="cmd-grid">
+      <div class="cmd"><code>amark validate --strict</code><p>Check that every id is unique and every link points to something that exists.</p></div>
+      <div class="cmd"><code>amark c4</code><p>Write a C4 diagram as Markdown. GitHub and GitLab show it as a picture.</p></div>
+      <div class="cmd"><code>amark impact BE-ORDERS</code><p>Show what a part depends on, and everything that depends on it.</p></div>
+      <div class="cmd"><code>amark scan --format json</code><p>List every part and link as JSON, for scripts and other tools.</p></div>
+      <div class="cmd"><code>amark graph</code><p>List every link, one per line.</p></div>
+      <div class="cmd"><code>amark tech</code><p>List which parts use which technology.</p></div>
+      <div class="cmd"><code>amark merge</code><p>Combine several repositories into one picture, and catch ids used in more than one.</p></div>
+      <div class="cmd"><code>amark export / import</code><p>Export to ArchiMate or Backstage. Import an existing Backstage catalog.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ECOSYSTEM ============ -->
+<section class="section section-alt" id="ecosystem">
+  <div class="container">
+    <h2>Works with the tools you already have</h2>
+    <p class="section-lede">
+      AMARK does not replace your developer portal or your architecture tool. It keeps
+      them supplied with data that comes from the code.
+    </p>
+    <div class="cards four">
+      <div class="card">
+        <h3>Backstage</h3>
+        <p>Generate <code>catalog-info.yaml</code> in CI, or import the catalog you
+        already have. Owner and lifecycle mean the same as in Backstage.</p>
+        <code class="card-cmd">amark export --format backstage</code>
+      </div>
+      <div class="card">
+        <h3>Architecture tools</h3>
+        <p>Export an ArchiMate file that Archi and most enterprise architecture tools can
+        import.</p>
+        <code class="card-cmd">amark export -o model.archimate</code>
+      </div>
+      <div class="card">
+        <h3>C4 diagrams</h3>
+        <p>Commit the generated diagram next to the code, and GitHub or GitLab shows it.</p>
+        <code class="card-cmd">amark c4 -o docs/architecture.md</code>
+      </div>
+      <div class="card">
+        <h3>Many repositories</h3>
+        <p>Scan each repository in its own CI, then merge the results. Links can point
+        across repositories, clouds and SaaS services.</p>
+        <code class="card-cmd">amark merge repo-a.json repo-b.json</code>
+      </div>
+    </div>
+    <p class="section-foot">
+      Profiles show how AMARK maps to <a href="https://github.com/architecture-markup/amark/tree/main/docs/profiles" rel="noopener">TOGAF, ArchiMate, C4, 4+1, SysML, Azure, AWS, GCP and Backstage</a>.
+    </p>
+  </div>
+</section>
+
+<!-- ============ COMPARISON ============ -->
+<section class="section" id="compare">
+  <div class="container">
+    <h2>How is this different from what we have?</h2>
+    <p class="section-lede">
+      The main difference is where the description is kept.
+    </p>
+    <div class="table-wrap" role="region" aria-label="Architecture tooling comparison" tabindex="0">
+      <table class="compare">
+        <caption class="sr-only">How Architecture Markup compares with other tools</caption>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col" class="is-us">Architecture&nbsp;Markup</th>
+            <th scope="col">Backstage catalog</th>
+            <th scope="col">Architecture tools</th>
+            <th scope="col">Structurizr&nbsp;/ C4&nbsp;DSL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Where it is kept</th>
+            <td class="is-us">In the files you already have, in each repository</td>
+            <td>One <code>catalog-info.yaml</code> per repository</td>
+            <td>A central database, away from the code</td>
+            <td>A separate model file</td>
+          </tr>
+          <tr>
+            <th scope="row">What you need to run</th>
+            <td class="is-us">A prompt that writes it, and a command-line tool that checks it in CI</td>
+            <td>A Backstage server with a database and plugins</td>
+            <td>A server or a SaaS licence</td>
+            <td>The Structurizr service or CLI</td>
+          </tr>
+          <tr>
+            <th scope="row">Who keeps it up to date</th>
+            <td class="is-us">The team that changes the code, checked in CI</td>
+            <td>The team, in a portal file</td>
+            <td>Architects, separately from the code</td>
+            <td>Whoever owns the model file</td>
+          </tr>
+          <tr>
+            <th scope="row">License</th>
+            <td class="is-us">Open specification, MIT</td>
+            <td>Format tied to one product</td>
+            <td>Each vendor&rsquo;s own model</td>
+            <td>Vendor&rsquo;s own language</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-foot">
+      <a href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-positioning.md" rel="noopener">The full comparison</a>
+      also covers CALM, Cortex, OpsLevel, Score, OAM, arc42 and LikeC4.
+    </p>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="section section-alt" id="install">
+  <div class="container">
+    <h2>Install</h2>
+    <p class="section-lede">
+      You need Python 3.11 or later, or Docker. There is no release on PyPI yet, so you
+      install from source.
+    </p>
+    <div class="install-grid two">
+      <div class="install"><span class="install-label">From source</span><pre><code>git clone https://github.com/architecture-markup/amark.git
+cd amark
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-pinned.txt
+python -m pip install --no-deps .
+amark validate --strict samples</code></pre></div>
+      <div class="install"><span class="install-label">Docker</span><pre><code>git clone https://github.com/architecture-markup/amark.git
+cd amark
+make build
+make scan</code></pre></div>
+    </div>
+    <p class="install-note">
+      On Windows, activate the environment with <code>.venv\Scripts\Activate.ps1</code>.
+      The <a href="https://github.com/architecture-markup/amark/blob/main/docs/cli-guide.md" rel="noopener">CLI guide</a>
+      covers output files, exit codes and checks across repositories.
+    </p>
+    <div class="cta-row center">
+      <a class="btn btn-primary" href="https://github.com/architecture-markup/amark" rel="noopener">Source on GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-cheatsheet.md" rel="noopener">Cheat sheet</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="section" id="docs">
+  <div class="container">
+    <h2>Documentation</h2>
+    <div class="doc-list">
+      <a class="doc" href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-primer.md" rel="noopener">
+        <h3>Primer</h3><p>Start here. The idea and the common patterns, with examples.</p>
+      </a>
+      <a class="doc" href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-cheatsheet.md" rel="noopener">
+        <h3>Cheat sheet</h3><p>Every key, prefix and relationship on one page.</p>
+      </a>
+      <a class="doc" href="https://github.com/architecture-markup/amark/blob/main/docs/cli-guide.md" rel="noopener">
+        <h3>CLI guide</h3><p>What each command does, its options and its exit codes.</p>
+      </a>
+      <a class="doc" href="https://github.com/architecture-markup/amark/blob/main/docs/multi-repo-adoption-guide.md" rel="noopener">
+        <h3>Many repositories</h3><p>How to roll out AMARK across many repositories.</p>
+      </a>
+      <a class="doc" href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-agent-instructions.md" rel="noopener">
+        <h3>Agent instructions</h3><p>Give this to a coding agent to mark up a repository.</p>
+      </a>
+      <a class="doc" href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-spec.md" rel="noopener">
+        <h3>Specification v1.55</h3><p>The exact rules, for tool builders.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-brand">Architecture&nbsp;Markup</p>
+      <p>An open specification with a reference implementation.</p>
+    </div>
+    <div>
+      <p class="footer-h">Project</p>
+      <a href="https://github.com/architecture-markup/amark" rel="noopener">GitHub</a>
+      <a href="https://github.com/architecture-markup/amark/blob/main/CONTRIBUTING.md" rel="noopener">Contributing</a>
+      <a href="https://github.com/architecture-markup/amark/blob/main/SECURITY.md" rel="noopener">Security</a>
+    </div>
+    <div>
+      <p class="footer-h">Docs</p>
+      <a href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-primer.md" rel="noopener">Primer</a>
+      <a href="https://github.com/architecture-markup/amark/blob/main/docs/architecture-markup-spec.md" rel="noopener">Specification</a>
+      <a href="https://github.com/architecture-markup/amark/tree/main/docs/profiles" rel="noopener">Profiles</a>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <p>MIT License &middot; Copyright &copy; 2026 <a href="https://wolfberry.se" rel="noopener">Wolfberry AB</a>.</p>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+
+</body>
+</html>
